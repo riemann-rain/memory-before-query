@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="29 个任务，一位记忆，两次读取。一个能改参数的有限决策实验，以及它与注意力、循环网络、取证和学习的关系。">
+<title>问题还没来，该记住什么？ · Memory Before Query</title>
+<style>
+:root{--ink:#132e3d;--green:#006e68;--orange:#b7461f;--mute:#536b77;--line:#cedbd9;--sea:#e7f3ef;--paper:#fffef9}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:78px}
+body{margin:0;background:#edf1ef;color:var(--ink);font:17px/1.86 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+nav{background:var(--ink);color:white;position:sticky;top:0;z-index:3}
+nav div{max-width:930px;margin:auto;display:flex;align-items:center;padding:14px 24px;gap:24px;font-size:14px;white-space:nowrap;overflow:auto}
+nav b{margin-right:auto;letter-spacing:1.5px;font:600 13px/1.6 Arial,sans-serif}nav a{color:#dcf7ed}a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
+main{max-width:922px;margin:auto;padding:22px 18px 50px}
+section{margin-bottom:24px;background:var(--paper);padding:46px 64px 35px;position:relative;box-shadow:0 3px 14px #143a3510;border-top:3px solid var(--ink)}
+.meta,footer{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:bold 12px/1.5 Arial,sans-serif;letter-spacing:1.4px;color:var(--mute)}
+.meta span{color:var(--green)}footer{border-top:1px solid var(--line);margin-top:36px;padding-top:12px;font-size:11px;letter-spacing:1px}
+h1,h2{font-family:"Songti SC",STSong,SimSun,serif;font-size:36px;line-height:1.35;margin:22px 0 18px;letter-spacing:-.02em}
+h1{font-size:clamp(32px,5.7vw,52px);margin-bottom:17px}h3{margin:1.32em 0 .36em;color:var(--green);font-size:1.1em}p{margin:0 0 .82em}
+.lead{font-size:1.11em;line-height:1.8}.mini,figcaption{font-size:.85em;line-height:1.75;color:var(--mute)}.mini{margin:.62em 0}
+em{font-style:normal;color:var(--orange);font-weight:bold}strong{font-weight:700}figure{margin:22px 0 16px}
+.formula,aside{background:var(--sea);padding:.84em 1.15em;margin:1em 0;line-height:1.7}
+.formula{font:1.13em/1.6 Cambria,"Times New Roman","Songti SC",serif;text-align:center;overflow-wrap:anywhere}
+aside{border-left:3px solid var(--green)}.num{font-family:Cambria,"Times New Roman",serif}
+table{width:100%;border-collapse:collapse;font-size:.92em;line-height:1.6;margin:.8em 0}td,th{padding:.52em .32em;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-size:.94em;border-top:1.5px solid var(--ink)}td:first-child,th:first-child{text-align:left}
+.eq td:nth-child(2),.eq th:nth-child(2){text-align:left}.hi{color:var(--green);font-weight:bold}
+code,.mono{font: .91em/1.6 Consolas,Menlo,monospace;overflow-wrap:anywhere}
+pre{margin:.8em 0;background:#163341;color:#e0f7ed;padding:1em 1.2em;white-space:pre-wrap;line-height:1.55}
+sup,sub{line-height:0;font-size:.72em}#plot{display:block;width:100%;height:auto}
+.ctrl{display:flex;gap:24px;margin-top:1em;flex-wrap:wrap}.ctrl label{flex:1;min-width:160px;font-size:15px;font-weight:bold}
+input{display:block;width:100%;margin:12px 0 4px;accent-color:var(--green);cursor:pointer}output{float:right;color:var(--green);font-family:Consolas,monospace}
+button{align-self:center;padding:7px 14px;font:inherit;font-size:.82em;color:var(--ink);background:none;border:1px solid var(--line);cursor:pointer}
+button:hover{border-color:var(--green)}button:focus-visible,a:focus-visible{outline:3px solid var(--orange)}
+.metrics{display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 0;border-bottom:1px solid var(--line)}
+.metrics div{flex:1;font-size:.85em;line-height:1.6}.metrics b{display:block;font:600 27px/1.28 Cambria,Georgia,serif}
+.green{color:var(--green)}.orange{color:var(--orange)}.print{display:none}
+.steps{display:flex;gap:8px;align-items:center;font-size:.87em;text-align:center;font-weight:600;color:var(--green);margin:1em 0}
+.steps span{flex:1;background:var(--sea);padding:10px 4px}
+@media(max-width:720px){
+ body{font-size:16px;line-height:1.8}main{padding:0}nav div{padding:12px 16px;gap:18px}nav b{display:none}nav div{gap:0;justify-content:space-between;font-size:clamp(11px,3.1vw,14px);padding:13px 3vw}
+ section{margin-bottom:12px;padding:28px 6vw}h2{font-size:27px}h1{font-size:clamp(24px,6.6vw,40px)}
+ td,th{font-size:clamp(11px,3.3vw,15px);padding:6px 2px}.meta{font-size:10px;letter-spacing:.5px}
+ .steps{gap:3px;font-size:12px}.ctrl{gap:12px}.ctrl label{min-width:120px}
+ .metrics{gap:8px}.metrics div{font-size:12px}.metrics b{font-size:clamp(18px,5vw,26px)}
+ footer{font-size:9px}pre{font-size:13px}.formula{font-size:1em}.lead{font-size:1em}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:0}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:white;font:11.1pt/1.79 "Microsoft YaHei",sans-serif}main{max-width:none;padding:0}
+ section{width:210mm;height:296.8mm;padding:16mm 18mm 17mm;margin:0;box-shadow:none;break-after:page;border-top:0}
+ section:last-child{break-after:auto}nav,.web,.ctrl{display:none}.print{display:block}
+ .meta{font-size:9pt;border-top:2px solid var(--ink);padding-top:3.5mm}footer{position:absolute;bottom:10mm;left:18mm;right:18mm;font-size:8.3pt}
+ h1{font-size:30pt}h2{font-size:22pt}h3{font-size:12.2pt;margin-top:1em}
+ .metrics b{font-size:18pt}figure{margin:12px 0}.formula,aside{margin:.9em 0}
+ p{orphans:1;widows:1}a{color:var(--ink);text-decoration:none}.mini{font-size:9.6pt}
+}
+</style>
+</head>
+<body>
+<nav aria-label="文章导航"><div><b>MEMORY BEFORE QUERY</b><a href="#lab">实验</a><a href="#history">模型</a><a href="#timing">时机</a><a href="#bit">证明</a><a href="#learning">学习</a><a href="#evidence">实证</a><a href="#next">复算</a><a href="https://github.com/riemann-rain/memory-before-query">GitHub ↗</a></div></nav>
+<main>
+<section id="lab">
+<div class="meta"><span>01　/　交互实验</span>2026.12.12　–　12.30</div>
+<h1>问题还没来，该记住什么？</h1>
+<p class="lead">有 29 项任务，每一项都有两台仪器。今天你知道每一对里哪台是甲型，只能留下一位记忆。明天才抽签决定做哪一项。你会记住第一对的方向，还是给所有方向投一次票？</p>
+<p>每台先读一次，随后还有两次自由选择的机会，最后预测某台仪器的下一个读数。假如答题前有人告诉你甲型在哪边，你今天就应该让所有任务投票。<strong>取消这项承诺，同一位记忆的收益会降到零。</strong></p>
+<div class="ctrl"><label>任务总数 n <output id="n-val" for="n">29</output><input id="n" type="range" min="5" max="61" step="2" value="29"></label><label>参与投票的任务数 k <output id="k-val" for="k">29</output><input id="k" type="range" min="1" max="29" step="2" value="29"></label><button id="reset">恢复 29 项</button></div>
+<figure>
+<svg id="plot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 279" role="img" aria-label="投票规模与两种协议下的记忆净增益"></svg>
+<figcaption>横轴是投票数 k。纵轴是同一协议下，相比完全不留记忆增加的分数。两条线都只存一位。实线表示作答前揭晓类型，虚线表示始终不揭晓。</figcaption>
+</figure>
+<div class="metrics" aria-live="polite"><div>投票数 / 任务数<b id="size"></b></div><div class="green">答前揭晓 · 净增益<b id="late"></b></div><div class="orange">始终不揭晓 · 净增益<b id="never"></b></div></div>
+<p id="observe" class="mini"></p>
+<aside>多一个人投票，多照顾了一项任务，也稀释了每一票的作用。预先知道最后能核对类型，一点微弱的倾向也能帮你选对第一台仪器。若最后要独自判断，倾向太弱时，你连第二次读哪台都不会改变。</aside>
+<p class="mini">这是一个有精确解的人工环境。分数的一个单位只相当于双类别 Brier 损失减少 1/96。下文先解释为什么要看下一步，再推导图中的两条线。<span class="print">　<a href="https://riemann-rain.github.io/memory-before-query/">在线改变投票数与任务总数 ↗</a></span></p>
+</section>
+<section id="history">
+<div class="meta"><span>02　/　表示与后续操作</span>REPRESENTATION</div>
+<h2>答得一样，能合并吗？</h2>
+<p class="lead">把一长串指令运行完，屏幕显示 3。若下一步只会接着运行，把 3 存下来就够了。若有人想把这串指令接在另一段程序后面，他需要知道从别的数字出发会走到哪里。</p>
+<h3>换一个起点，四种记录变成 256 种</h3>
+<p>设指令片段能实现四个状态上的任意函数 <i>f</i>。从固定的 0 出发，后面再接什么都只依赖 <i>f</i>(0)。一旦允许前文把 0 送到任意起点，两个不同的函数就必定有一个起点能分开它们。此时要保存四个像，共 4<sup>4</sup> 种记录。运行时间可以很长，最小记录却取决于允许怎样复用这段计算。</p>
+<h3>把这个检验用到神经网络上</h3>
+<p><strong>注意力。</strong>两串长 82 的字母，倒数第二位一个是 B，一个是 A。给每个位置贴上“当前字母、截至此处 A 的比例”这对标签。两串的末标签相同，所有标签的频率也相同。没有位置编码和专用起始符、可看自身的标准因果自注意力中，第一层的逐点状态由标签决定，第二层末位就只能读到同一个结果。换个分类头也找不回被混掉的区别。</p>
+<p><strong>循环状态。</strong>另一种错误恰恰相反。四元数群乘积跟踪记录里，1,071 个在某个低谷长度答对 0/512 的网络中，有 424 个能在该长度上用另一个二次读出函数答对所有词。这里的分类错误没有证明状态丢失了答案。</p>
+<p><strong>继续训练。</strong>在一个三参数模型上，绕第一轴转动参数，函数在所有输入上都保持原样。给同一个训练样本，普通梯度下降仍保留这种关系，按坐标缩放梯度的 Adam 一步就能把它们分开。</p>
+<table><thead><tr><th>输入 1 上的预测概率</th><th>更新前</th><th>SGD 一步</th><th>Adam 一步</th></tr></thead>
+<tbody><tr><td>原参数 (1, 1, 0)</td><td>0.684514</td><td>0.678385</td><td>0.667244</td></tr><tr><td>旋转后 (1, 1/√2, 1/√2)</td><td>0.684514</td><td>0.678385</td><td>0.665834</td></tr></tbody></table>
+<aside>固定未来的操作、预算和损失。若一组历史能共用一套对每段历史都最优的完整方案，把它们合并就不吃亏。方案可以根据以后看见的读数分支。</aside>
+<p class="mini">四点、82 字串和更新表可用 <code>python -m beforequery.witnesses</code> 复算。循环网络数量引自 12 月 22 日顺序跟踪稿，未重训。82 字串只作碰撞见证。</p>
+</section>
+<section id="timing">
+<div class="meta"><span>03　/　主动取证</span>TWO READS</div>
+<h2>最后才告诉我，为什么现在就有用？</h2>
+<p>回到两台仪器。每台独立抽一个固定偏向 <i>U</i>，之后每次以 (1 + <i>U</i>)/2 的概率报正号，给定偏向后各次独立。甲以相同概率取 ±1/√2。乙有一半概率取 0，其余概率平分给 ±1。揭晓类型时，只告诉你甲在哪边。</p>
+<div class="steps"><span>各看一次</span>→<span>自选一次</span>→<span>再选一次</span>→<span>抽边预测</span></div>
+<p>最后等概率点名一边，预测该边的下一个符号。两类偏向的前三阶矩都是 0、1/2、0，第四阶矩分别是 1/4 和 1/2。长度为 <i>j</i> 的特定读数串的概率是 2<sup>−j</sup> E ∏<sub>i</sub>(1 + <i>xᵢU</i>)。每边最多看到三个读数，沿任何固定动作路径都辨不出类型。下一问却可能需要第四个读数。</p>
+<h3>第二次该留在原边，还是换边？</h3>
+<p>令 <i>m</i> 和 <i>v</i> 是偏向的后验均值和方差。再看一次使后验均值的平方平均增加 <i>v</i>²/(1 − <i>m</i>²)，可由二值读数的线性回归得到。换边的增量始终是 1/12。</p>
+<table><thead><tr><th>第一次自选后</th><th>概率</th><th>原边为甲，重读</th><th>原边为乙，重读</th></tr></thead>
+<tbody><tr><td>与该边初读同号</td><td>3/4</td><td>1/180</td><td>4/45</td></tr><tr><td>与该边初读异号</td><td>1/4</td><td>1/4</td><td>0</td></tr></tbody></table>
+<p>先选较可能是甲的一边，记猜中的概率为 <i>p</i> ≥ 1/2。遇到异号，若答前能核对，重读值 <i>p</i>/4。若始终不能核对，只能用混合后的方差，重读值 <i>p</i>²/4。当 <i>p</i> = 1/2，前者超过换边的 1/12，后者却低于它。</p>
+<table class="eq"><thead><tr><th>何时揭晓</th><th>最优归一化得分 G</th><th>p = 1/2</th></tr></thead><tbody>
+<tr><td>两次自选前</td><td>1</td><td>1.00</td></tr><tr><td>两次自选之间</td><td>(1 + 9p)/10</td><td>0.55</td></tr><tr><td>自选结束、作答前</td><td>(3p − 1)/2</td><td>0.25</td></tr><tr><td>始终不揭晓</td><td>max(0, (3p² − 1)/2)</td><td>0</td></tr></tbody></table>
+<p class="mini">预测的双类别 Brier 损失为两个类别概率误差的平方和，取期望记作 R。两边各多读一次时 R = 1/3，定义 G = 96(1/3 − R)。表中各行事先约定揭晓时间，再分别优化。临时在一条已经均分的路径上补发类型，得不到表里的 0.25。</p>
+</section>
+<section id="bit">
+<div class="meta"><span>04　/　一位编码</span>ONE BIT</div>
+<h2>为什么是五票？</h2>
+<p>今天，<i>n</i> 个独立公平符号 <i>Xᵢ</i> 各自标记甲在左还是在右。写入者看完后只留一位 <i>Z</i>。明天独立等概率抽任务 <i>I</i>，并重新生成该任务的偏向和读数。读者知道编码规则，看到任务编号和那一位。对某个编号和消息，记 <i>t</i> = |E[<i>Xᵢ</i> | <i>Z</i>]|，于是 <i>p</i> = (1 + <i>t</i>)/2。</p>
+<div class="formula">答前揭晓　 Δ = 3 E[t] / 4<br>始终不揭晓　 Δ = E[g(t)]，　g(t) = max(0, 3t² + 6t − 1) / 8</div>
+<p>两式都扣掉本协议的空档得分，并对任务和消息平均。后者在 <i>t</i> ≤ 2/√3 − 1 ≈ 0.15470 时为零。记忆中有信息，却没有多到值得改变行动。</p>
+<h3>可以核对时，全体投票最优</h3>
+<p>把一位消息写成 ±1。因为每个 <i>Xᵢ</i> 都公平，两个消息格内带概率的符号和互为相反数，所以 E|E[<i>Xᵢ</i> | <i>Z</i>]| = |E[<i>XᵢZ</i>]|。选择每个符号的方向 <i>sᵢ</i> ∈ {−1, 1}，便有</p>
+<div class="formula">∑ |E[XᵢZ]| = max<sub>s</sub> E[Z ∑ sᵢXᵢ] ≤ E|∑ Xᵢ|.</div>
+<p>对奇数 <i>n</i>，取等恰好要求按某组固定方向做全体多数投票。每一票只在其余票打平时起决定作用。对参与投票的奇数 <i>k</i> 项，偏差都等于 <i>aₖ</i> = C(<i>k</i> − 1, (<i>k</i> − 1)/2) / 2<sup>k−1</sup>。其他项偏差为零。<i>a₂₉</i> ≈ 0.14945，已经低于行动门槛。</p>
+<h3>不能核对时，在奇数规模的多数投票中选</h3>
+<p>最大化 <i>k g(aₖ)</i> 即可。先把负值截断前的式子记作 <i>Hₖ</i> = <i>k</i>(3<i>aₖ</i>² + 6<i>aₖ</i> − 1)/8。由 <i>aₖ₊₂</i> = <i>k aₖ</i>/(<i>k</i> + 1) 可得</p>
+<div class="formula">8(Hₖ₊₂ − Hₖ) = −3k aₖ²/(k + 1)² + 6k aₖ/(k + 1) − 2.</div>
+<p><i>H₁</i>、<i>H₃</i>、<i>H₅</i> 依次是 1、33/32、535/512。在 <i>k</i> = 5 时差为负。此后 <i>aₖ</i> ≤ 5/16，正项连 2 都达不到。截断也不会产生更高峰。因此 <strong>n ≥ 5 时，这一族的最佳票数是 5</strong>。对 29 项，净增益约 0.036032。</p>
+<p class="mini">这里没有把五票推广为所有一位编码中的最优解。代码仅对 n ≤ 4 穷举任意确定性二值映射。全体投票的奇数情形和五票的族内结论由上面的不等式给出。</p>
+</section>
+<section id="learning">
+<div class="meta"><span>05　/　从公式到学习</span>CALIBRATION</div>
+<h2>知道五票好，机器能选出来吗？</h2>
+<p class="lead">先把上页的答案藏起来。训练时，每行给出 29 对仪器的真实方向。程序可以试 1、3、5、…、29 票，但没有人告诉它该用多少票。</p>
+<p>对每个候选规模，程序在同一批历史上统计参与者与多数票同向的比例 <i>q</i>，把它当作未来的命中率。按上一节的计分法选预计净增益最高的规模，平手选较小者。测试时冻结参数，按真实分布对未来事件求精确期望。每条新记录只留一位，所有记录共用的规则另存。</p>
+<table><thead><tr><th>协议与训练行数</th><th>选中族内最优</th><th>平均净增益</th><th>跨种子标准差</th></tr></thead><tbody>
+<tr><td>答前揭晓，128 行</td><td>30 / 32</td><td>0.111843</td><td>0.000951</td></tr>
+<tr><td>答前揭晓，2,048 行</td><td>32 / 32</td><td>0.112084</td><td>0</td></tr>
+<tr><td>始终不揭晓，128 行</td><td>6 / 32</td><td>0.034526</td><td>0.001571</td></tr>
+<tr><td>始终不揭晓，2,048 行</td><td>21 / 32</td><td>0.035828</td><td>0.000298</td></tr>
+</tbody></table>
+<p>在始终不揭晓的 128 行条件下，模型只有六次选到五票。可它的平均增益已经很接近五票的 0.036032。看看第一页的橙色曲线就能理解，三票、五票和七票都在峰顶附近。<strong>判断学会了什么，既要看它选了哪条规则，也要看选错规则花了多少代价。</strong></p>
+<h3>翻转旧档，找出错误发生在哪一步</h3>
+<p>把写好的位取反，读者仍按原规则解释。再给一个知道真正方向规律的理想读者相同的取证位置。把它和实际读者比较，得到报告损失。把它和能重新选位置的理想读者比较，得到选址损失。两次比较都保持同一投票规模与揭晓时间。</p>
+<table><thead><tr><th>128 行，翻转后</th><th>平均净增益</th><th>选址损失</th><th>报告损失</th></tr></thead><tbody>
+<tr><td>答前揭晓</td><td>−0.111843</td><td>0.223686</td><td>0</td></tr><tr><td>始终不揭晓</td><td>−0.107541</td><td>0.102590</td><td>0.039519</td></tr>
+</tbody></table>
+<aside>答前揭晓时，两位读者最后都能校准概率。错误完全发生在更早的取证动作上。晚来的真相可以修正判断，却不能重做已经花掉的那次读取。</aside>
+<p class="mini">本次配套合成实验，种子 0 至 31，表中是样本标准差。每个种子的两种协议使用相同历史，2,048 行包含前 128 行。概率模型、候选规则和计分公式预先给定。程序只拟合投票数与命中率。</p>
+</section>
+<section id="evidence">
+<div class="meta"><span>06　/　回到机器学习</span>EVIDENCE</div>
+<h2>买到更多信息，为什么反而掉分？</h2>
+<p class="lead">29 项任务里的翻转是人为设置的。此前做匿名迁移实验时，程序也遇到过类似的麻烦。它找到了有关联的记录，却经常把方向用反。</p>
+<h3>到别处取证，还是相信本地记录</h3>
+<p>一组实验把 32 个场景的地址打乱。某些目标从未在本地出现，只能借用别处的关系。另一些位置已经有了本地证据，而且与同组规律相反。程序从第一批记录学习场景分组，存盘、重载后再看第二批记录。下表是 16 个独立模拟系统的平均值。</p>
+<table><thead><tr><th>重载后的处理</th><th>未见值的共享关系</th><th>本地反向例外</th></tr></thead><tbody>
+<tr><td>逐关系决定是否借用</td><td>0.8558</td><td>0.9622</td></tr>
+<tr><td>保留旧答案，换错组别</td><td>0.0019</td><td>0.9621</td></tr>
+<tr><td>同组一律合并</td><td>0.9049</td><td>−0.6128</td></tr></tbody></table>
+<p>换错组别，最依赖借用的那部分几乎归零。把同组证据一律合并，共享关系表现更好，本地反向例外却比恒报一半还差。旧经验既要指明能向谁借，也要允许局部证据否决旧关系。</p>
+<h3>同一次修改，总分与子组朝相反方向走</h3>
+<p>另一组排名实验允许每题查至多三处。改法同时放宽场景匹配并更换可用的比较。在必须向别处借证据的子组，8 个开发系统各有两套等价编码，256 次计数来自 128 个底层目标。</p>
+<table><thead><tr><th>取证与判断</th><th>原程序</th><th>改法</th></tr></thead><tbody>
+<tr><td>至少买过一次的子组目标</td><td>15 / 256</td><td>255 / 256</td></tr><tr><td>在程序选址上用理想读者</td><td>0.01560</td><td>0.59078</td></tr><tr><td>该子组实际得分</td><td>−0.00149</td><td>−0.12048</td></tr><tr><td>所有新位置实际得分</td><td>0.14158</td><td>0.26619</td></tr>
+</tbody></table>
+<p>更好的取证给子组带来 0.57518 的提升空间，报告损失却多出 0.69417，合计下降 0.11899。只看总分会漏掉这个错误。把子组答案统一反过来，得分仍为 −0.10279，简单翻转也救不回来。</p>
+<p class="mini">本页引自 12 月 29 日第 83、117 轮合成记录，未重跑。各自以恒报一半为 0，以知道真规律的同预算最优改善为 1。各组分母不同，不能同前面的双流分数直接比较。</p>
+</section>
+<section id="next">
+<div class="meta"><span>07　/　结论与复算</span>REPRODUCTION</div>
+<h2>下一步究竟要做什么？</h2>
+<p>以后拿到一份模型记录，可以试着写下它必须支持的下一步。下面三种用法各自给出一种很容易被忽略的代价。</p>
+<h3>还要精确地抽第二次</h3>
+<p>只能确定一个硬币的正面概率在某个区间内，付费后可以查看真值。区间 [1/4, 3/4] 和 [0, 1/2] 都只需半数机会付费，就能对每种真值精确抽一次。若要求两次抽样在给定真值时独立，两者所需的最低付费概率分别变成 1/2 和 3/4。免费分支最多能共用每条输出路径在所有候选真值下的最小概率。单次区间宽度没有记住这些路径。</p>
+<h3>还要回答一个尚未给出的方向</h3>
+<p>把向量 X 压缩成消息 M，事后才给方向 w。在已知分布下，按条件均值重建就可以同时回答所有线性问题，因为 E[wᵀX | M] = wᵀ E[X | M]。当分布要靠有限样本学习，有些罕见方向可能根本没见过。此时值得单独比较两种读法。一种要求所有答案来自同一向量，另一种让读者看到方向后再决定怎样组合估计。</p>
+<h3>还要用旧经验改进下一轮</h3>
+<p>从存档恢复答案，只检验了今天的读出。要检验学习是否真的变得更容易，需要让旧规则和新规则都继续更新，在从未参与挑规则的任务上比较。给二者相同的可见信息，报告仍有效的旧能力、相同质量下的全部成本，以及失败后的回退。这套小实验还不能回答哪条规则能让下一轮学习更便宜。</p>
+<h3>从仓库根目录运行</h3>
+<pre><code>python -m beforequery.witnesses
+python -m beforequery table --tasks 29
+python -m beforequery exact
+python -m beforequery sweep --rows 128 --seeds 32
+python -m beforequery sweep --rows 2048 --seeds 32
+python -m unittest discover -s tests</code></pre>
+<p class="mini">Python 3.10 及以上，只用标准库。运行不需要外部数据或预训练权重。<a href="https://github.com/riemann-rain/memory-before-query/blob/main/docs/research-map.md">打开研究索引 ↗</a></p>
+<p><a href="https://github.com/riemann-rain/memory-before-query">github.com/riemann-rain/memory-before-query ↗</a></p>
+<p class="mini">riemann-rain　·　2026 年 12 月 12 日至 30 日机器学习研究选编。使用 AI 辅助整理、编写与核验。</p>
+</section>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const inputN = el('n'), inputK = el('k');
+document.querySelectorAll('section').forEach((s,i)=>{
+  const foot = document.createElement('footer');
+  foot.innerHTML = '<span>MEMORY BEFORE QUERY</span><span>0' + (i+1) + '　/　07</span>';
+  s.appendChild(foot);
+});
+
+function series(n) {
+  const rows=[];
+  let a=1;
+  for(let k=1; k<=n; k+=2) {
+    rows.push({k, late:0.75*a*k/n, never:Math.max(0,3*a*a+6*a-1)*k/(8*n)});
+    a *= k/(k+1);
+  }
+  return rows;
+}
+
+function chart(n,k,en=false,compact=false) {
+  const rows=series(n), W=compact?440:700, H=compact?300:279;
+  const top=48, bottom=H-37, x0=50, x1=W-17;
+  const tick=Math.ceil(rows.at(-1).late*100/3)/100;
+  const X=i=>x0+(i-1)*(x1-x0)/(n-1), Y=y=>bottom-y*(bottom-top)/(3*tick);
+  const green='#006e68', orange='#b7461f', ink='#163341', grid='#c7d4d1';
+  const height=compact?14:13;
+  let s='<rect width="100%" height="100%" fill="#fffef9"/>';
+  function line(a,b,c,d,color,dash='',width=1){
+    s+='<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+(dash||'none')+'"/>';
+  }
+  function label(x,y,t,c=ink,anchor='start',bold=false){
+    s+='<text font-family="Arial, Microsoft YaHei, sans-serif" font-size="'+height+'" font-weight="'+(bold?700:400)+'" x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+anchor+'">'+t+'</text>';
+  }
+  line(x0,18,x0+30,18,green,'',3);
+  label(x0+37,23,en?'Reveal before prediction':'答前揭晓',green,'start',true);
+  let x2=en?310:compact?194:216;
+  line(x2,18,x2+30,18,orange,'6 4',3);
+  label(x2+37,23,en?'Never reveal':'始终不揭晓',orange,'start',true);
+  for(let i=0;i<=3;i++){
+    line(x0,Y(i*tick),x1,Y(i*tick),grid);
+    label(x0-9,Y(i*tick)+5,(i*tick).toFixed(2),ink,'end');
+  }
+  const xticks=[1,5,n];
+  for(let i=9;i<n;i+=4)if(xticks.every(j=>Math.abs(X(i)-X(j))>32))xticks.push(i);
+  for(const i of new Set(xticks))label(X(i),bottom+21,i,ink,'middle');
+  const row=rows[(k-1)/2];
+  line(X(k),top,X(k),bottom,'#678087','3 4');
+  for(const [key,color,dash] of [['late',green,'none'],['never',orange,'7 4']]){
+    s+='<polyline fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="2.8" stroke-dasharray="'+dash+'" points="'+rows.map(d=>X(d.k)+','+Y(d[key])).join(' ')+'"/>';
+    for(const d of rows){
+      s+='<circle cx="'+X(d.k)+'" cy="'+Y(d[key])+'" r="'+(d.k===k?5:2.8)+'" stroke="'+color+'" stroke-width="2" fill="'+(d.k===k?'#fffef9':color)+'"/>';
+    }
+  }
+  if(en){
+    label(x1-10,Y(rows.at(-1).late)-10,'29 votes',green,'end',true);
+    label(X(5)+7,Y(rows[2].never)+22,'5 votes',orange,'start',true);
+    label(x1,23,'Net gain vs. votes (k)',ink,'end');
+  }
+  return {s,box:'0 0 '+W+' '+H,row};
+}
+
+function refresh() {
+  const n=+inputN.value;
+  inputK.max=n;
+  const k=+inputK.value;
+  el('n-val').value=n;
+  el('k-val').value=k;
+  let {s,box,row}=chart(n,k,false,window.innerWidth<610&&!matchMedia('print').matches);
+  el('plot').setAttribute('viewBox',box);
+  el('plot').innerHTML=s;
+  el('size').textContent=k+' / '+n;
+  for(const key of ['late','never'])el(key).textContent=row[key].toFixed(6);
+  el('observe').textContent='在 '+n+' 项任务里，答前揭晓时选 '+n+' 票，始终不揭晓时选 5 票。'+(k>=29?'当前票数的每一票都已弱到无法改变后一种协议的行动。':'这两项比较只在奇数规模的多数投票中进行。');
+}
+inputN.addEventListener('input',()=>{if(inputK.value===inputK.max){inputK.max=inputN.value;inputK.value=inputN.value}refresh()});
+inputK.addEventListener('input',refresh);
+el('reset').onclick=()=>{inputN.value=29;inputK.max=29;inputK.value=29;refresh()};
+window.addEventListener('resize',refresh);
+window.addEventListener('beforeprint',refresh);
+window.addEventListener('afterprint',refresh);
+refresh();
+</script>
+</body>
+</html>
