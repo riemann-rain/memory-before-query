@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>只问两次，能学会吗？ · Memory Before Query</title>
+<meta name="description" content="看一个小型学习器从零开始，自己选择两次观察，靠反馈学会下一步该看哪里。">
+<style>
+:root{--ink:#153141;--teal:#006c64;--aqua:#dff2eb;--off:#f5f5ef;--paper:#fffefa;--dim:#596f79;--line:#d4dfdd;--clay:#ac4c25}
+*{box-sizing:border-box}body{margin:0;background:var(--off);color:var(--ink);font:15px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white}header>div,main{margin:auto;max-width:1170px;padding:0 32px}
+header>div,.tools,.toolbar,.top,.row,.mode,.linkrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{padding-top:15px;padding-bottom:15px;gap:24px}header b{margin-right:auto;font:700 13px Arial;letter-spacing:1.5px}header a{color:#eff8f5;font-size:13px;text-decoration:none}
+a{color:var(--teal);text-underline-offset:4px}a:hover{text-decoration:underline}
+button,select{font:inherit;font-size:14px;border:1px solid #bbcfc9;border-radius:7px;color:var(--ink);padding:8px 15px;background:var(--paper);cursor:pointer}button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #dd9650;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+main{padding-bottom:40px}.top{justify-content:space-between;margin-top:29px}.mode{gap:0;padding:4px;border:1px solid var(--line);background:#e6ece8;border-radius:10px}
+.mode button{background:none;border:none;padding:7px 19px;font-weight:600;color:var(--dim)}
+.mode button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #16302518;color:var(--teal)}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(30px,4vw,46px)/1.3 "Songti SC",SimSun,serif;letter-spacing:-1px;margin:18px 0 10px}
+p{max-width:88ch}#intro{font-size:16px;line-height:1.85}h2{font-size:18px}small,.small{color:var(--dim);font-size:13px;line-height:1.75}
+.toolbar{margin:18px 0 14px;gap:9px}.toolbar strong{margin-left:auto;font-size:15px}#run{background:var(--teal);border-color:var(--teal);color:white;font-weight:700;min-width:120px}#run:hover{background:#025952}
+.progress{height:5px;background:#d9e4df;border-radius:8px;overflow:hidden}.progress i{height:100%;display:block;background:var(--teal);width:0}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:17px;margin-top:16px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:22px;min-width:0}.row{justify-content:space-between;gap:6px}
+.nums{display:flex;gap:34px;margin:14px 0 5px}.nums div{font-size:13px}.nums b{display:block;font:700 36px/1.14 Georgia,serif;letter-spacing:-1px}.green{color:var(--teal)}.orange{color:var(--clay)}
+#chart{width:100%;display:block;margin:6px 0 4px;height:auto}#chart text{font-family:Arial,sans-serif;fill:var(--dim);font-size:13px}
+#goal{padding:4px 10px}.tree{text-align:center;margin-top:15px}.root{display:inline-block;color:white;background:var(--ink);border-radius:7px;font-size:16px;font-weight:bold;padding:7px 22px}.branch{width:50%;margin:auto;border:1.5px solid #8caaa7;height:14px;border-bottom:0;border-radius:6px 6px 0 0}.stem{height:12px;width:1.5px;background:#8caaa7;margin:auto}
+.leaves{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{padding:10px;border:1px solid var(--line);background:#f6f8f5;border-radius:8px;line-height:1.5}.tile.live{border-color:var(--teal);background:var(--aqua)}.tile b{display:block;font-size:16px;margin:4px 0 7px}.tile span{display:block;font-size:13px;color:var(--dim);padding:3px 0}
+.tile span.used{color:var(--teal);font-weight:700;border-radius:4px;background:white}
+#sample{font-size:14px;margin:12px 0;min-height:46px}#try{font-size:13px;padding:5px 12px}.accent{font:600 12px/1.6 Arial,sans-serif;letter-spacing:1px;color:var(--teal)}#trace{margin-top:11px;font-size:13px;line-height:1.7;min-height:43px}
+#hint{padding:10px 14px;background:var(--aqua);color:#114e4c;border-radius:7px;font-size:13px;margin-top:10px}#costs{margin-top:9px}
+.linkrow{margin:16px 0 22px;gap:9px}.linkrow button,.tools button{font-size:13px;padding:6px 11px}.linkrow small{margin-left:auto}#message{color:var(--teal);font-size:13px}
+.notes{border-top:1px solid #b6cac4;padding-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px}.notes h3{font-size:16px;margin-bottom:7px}.notes p{font-size:14px;color:#3b555e;line-height:1.8}.foot{font-size:13px;color:var(--dim);margin-top:18px}.foot a{margin-right:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.toolbar strong{margin-left:0}.panel{padding:20px}.notes{grid-template-columns:1fr;gap:16px}.linkrow small{margin-left:0}.top{margin-top:18px}}
+@media(max-width:620px){main,header>div{padding-left:16px;padding-right:16px}header>div{gap:12px}header b{font-size:10px;letter-spacing:.6px}header a{font-size:12px}.panel{padding:16px}.tools{margin-left:0}h1{margin-top:14px}.top{gap:10px}.mode{width:100%}.mode button{flex:1;padding:7px 4px}.toolbar{gap:6px;margin-top:14px}.toolbar button{padding:8px 10px;font-size:13px}#run{min-width:91px}.toolbar strong{width:100%;font-size:13px}.nums{gap:18px}.nums b{font-size:30px}.nums div{font-size:12px}#intro{font-size:15px}.small,small{font-size:12px}.tile{padding:7px 3px}h2{font-size:16px}.tile span{font-size:12px}.linkrow{gap:6px}.notes p{font-size:13px}#chart text{font-size:16px}}
+@media(max-width:360px){header b{width:100%}.nums{gap:9px}.nums b{font-size:27px}.linkrow{gap:6px}}
+</style>
+</head>
+<body>
+<header><div><b>MEMORY BEFORE QUERY</b><a href="https://riemann-rain.github.io/memory-before-query/">研究导读</a><a href="https://github.com/riemann-rain/memory-before-query">GitHub ↗</a></div></header>
+<main>
+<div class="top">
+<div class="mode" role="group" aria-label="学习情境"><button id="blank" aria-pressed="true">01　从零找规律</button><button id="shift" aria-pressed="false">02　旧规律变了</button></div>
+<div class="tools"><span class="accent" id="seed"></span><button id="world">换一组规律</button><button id="restart">本组重置</button></div>
+</div>
+<h1 id="title">只问两次，能学会吗？</h1>
+<p id="intro"></p>
+<div class="toolbar"><button id="run">▶　开始自学</button><button id="step">再学一批</button><button id="end">直接学完</button><strong id="progress"></strong></div>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<div class="grid">
+<section class="panel">
+<div class="row"><h2>新题上的预测损失</h2><small>越低越好 · 恒猜一半为 0.25</small></div>
+<div class="nums"><div class="green"><span id="ours"></span><b id="score"></b></div><div class="orange"><span id="theirs"></span><b id="ref"></b></div></div>
+<svg id="chart" viewBox="0 0 530 195" role="img" aria-label="横轴为已收到的反馈数，纵轴为两种方法在固定新题上的平均概率平方误差"></svg>
+<div id="hint"></div>
+<p class="small" id="costs"></p>
+</section>
+<section class="panel">
+<div class="row"><h2>它学会了怎么问</h2><select id="goal" aria-label="选择要预测的目标"><option value="0">目标 A</option><option value="1">目标 B</option><option value="2">目标 C</option><option value="3">目标 D</option></select></div>
+<p class="small">当前答题策略 · 最下方是目标为 1 的概率</p>
+<div class="tree"><div class="root" id="first"></div><div class="stem"></div><div class="branch"></div><div class="leaves" id="branches"></div></div>
+<p id="sample"></p>
+<div class="row"><button id="try">换道题试试 ↗</button><small>试答不写入记忆</small></div>
+<p class="small" id="trace"></p>
+</section>
+</div>
+<div class="linkrow">
+<button id="save">保存学习进度 ↓</button><button id="restore">载入进度 ↑</button><input id="file" type="file" accept="application/json,.json" hidden>
+<span id="message" role="status"></span><small>本机运行，不上传数据。换组或关闭前请先保存。</small>
+</div>
+<div class="notes">
+<div><h3>它究竟学了什么？</h3><p id="how"></p></div>
+<div><h3>怎样读这张图？</h3><p id="readme"></p></div>
+</div>
+<div class="foot"><a href="https://github.com/riemann-rain/memory-before-query/blob/main/reports/README.md">32 组结果与失败案例 ↗</a><a href="https://github.com/riemann-rain/memory-before-query/blob/main/active_memory/learner.js">学习器源码 ↗</a>合成二值任务，受限在线学习原型。</div>
+</main>
+<script>
+// Each completed record trains all outputs. No access to the simulator or to files.
+(function () {
+  "use strict";
+  const PRIOR = [0.68, 0.04, 0.23, 0.05]; // shared, reversed, local, uninformative
+  const MODES = ["adaptive", "fixed", "greedy", "direct", "sign", "local", "coin", "probe"];
+  const check = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const bit = x => { check(x === 0 || x === 1, "Expected a binary observation"); return x; };
+  const index = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
+  const seq = n => Array.from({length:n}, (_, i)=>i);
+  const minIndex = values => values.reduce((j, x, i) => x < values[j] - 1e-14 ? i : j, 0);
+  const dot = (x,y) => x.reduce((s,v,i)=>s+v*y[i],0);
+
+  // A bank stores one 2 x 2 x 2 contingency table per unordered pair and target.
+  // Only the two acquired bits and the eventual outcome may enter a local table.
+  class Learner {
+    #pending = new WeakMap();
+    #base;
+    #state = new Map();
+    #epoch = 0;
+    #busy = false;
+    constructor(inputs, targets) {
+      check(index(inputs, 65) && inputs >= 2 && index(targets, 33) && targets > 0, "Invalid shape");
+      this.d = inputs;
+      this.t = targets;
+      this.n = 0;
+      this.stride = 4 * inputs * (inputs - 1);
+      this.#base = new Float64Array(this.stride * targets);
+    }
+
+    #offset(y,i,j,a,b) {
+      if (i > j) return this.#offset(y,j,i,b,a);
+      return y*this.stride + 8*(j*(j-1)/2+i) + 4*a+2*b;
+    }
+
+    observe(row) {
+      check(!this.#busy && Array.isArray(row) && row.length === this.d+this.t, "Invalid row");
+      const x = Array.from(row, bit);
+      for (let i = 0; i < this.d; ++i) for (let j = 0; j < i; ++j) {
+        const k = this.#offset(0,j,i,x[j],x[i]);
+        for (let y = 0; y < this.t; ++y) ++this.#base[k+y*this.stride+x[this.d+y]];
+      }
+      ++this.n;
+      ++this.#epoch;
+      return this;
+    }
+
+    #session(context, y) {
+      if (context == null) return null;
+      check(typeof context === "string" && context.length > 0 && context.length <= 80, "Invalid context");
+      const key = JSON.stringify([context,y]);
+      return this.#state.get(key) || {key, weights:[...PRIOR], counts:{}, seen:0};
+    }
+
+    belief(target, context) {
+      check(index(target,this.t) && context != null, "Invalid target or context");
+      const m = this.#session(context,target);
+      return {weights:[...m.weights], seen:m.seen};
+    }
+
+    #branch(y,i,j,a,b,m) {
+      const k=this.#offset(y,i,j,a,b);
+      const left=this.#base[k]+1, right=this.#base[k+1]+1;
+      const q=right/(left+right);
+      const [no,yes]=m?.counts[k] || [0,0];
+      const values=[q, 1-q, (yes+1)/(no+yes+2), 0.5];
+      return {k, values, mass:(left+right)/(this.n+8)};
+    }
+
+    // For each root i and reply a, sum the expected Brier loss over the two
+    // possible replies to j. Minimize over j BEFORE summing over a.
+    plan(target, {context=null, mode="adaptive", pair=null}={}) {
+      check(index(target,this.t) && MODES.includes(mode), "Invalid target or method");
+      const m=this.#session(context,target);
+      if(mode==="probe"){
+        check(m, "Probe requires a context");
+        // Count prior attempts, not successes. Break ties by pair index.
+        let best=Infinity, first, second;
+        if(pair!==null) {
+          check(Array.isArray(pair) && pair.length===2 && pair[0]!==pair[1] && pair.every(i=>index(i,this.d)), "Invalid probe pair");
+          [first,second]=pair;
+        } else for(let i=0;i<this.d;i++) for(let j=i+1;j<this.d;j++) {
+          let total=0;
+          for(let a=0;a<2;a++) for(let b=0;b<2;b++){
+            const [no,yes]=m.counts[this.#offset(target,i,j,a,b)] || [0,0];
+            total+=no+yes;
+          }
+          if(total<best) { best=total; first=i; second=j; }
+        }
+        const probs=[0,1,2,3].map(x=>this.#branch(target,first,second,x>>1,x%2,m).values[2]);
+        return {first,next:[second,second],probs,risk:null};
+      }
+      const w=!m || mode==="direct" ? [1,0,0,0] :
+        mode==="local" ? [0,0,1,0] : mode==="coin" ? [0,0,0,1] :
+        mode==="sign" ? [m.weights[0]/(m.weights[0]+m.weights[1]),
+                         m.weights[1]/(m.weights[0]+m.weights[1]),0,0] : m.weights;
+      const roots=seq(this.d);
+      const candidates=roots.map(first=>{
+        const pairs=roots.map(j=>{
+          if (j===first) return null;
+          const loss=[0,0], probs=[], one=[0,0], mass=[0,0];
+          for(let a=0; a<2; ++a) for(let b=0; b<2; ++b){
+            const leaf=this.#branch(target,first,j,a,b,m);
+            const p=dot(w,leaf.values);
+            probs.push(p);
+            mass[a]+=leaf.mass;
+            one[a]+=leaf.mass*p;
+            loss[a]+=leaf.mass*p*(1-p);
+          }
+          const immediate=one.reduce((s,v,a)=>s+v*(1-v/mass[a]),0);
+          return {loss, probs, immediate};
+        });
+        const best=minIndex(pairs.map(r=>r ? r.loss[0]+r.loss[1] : Infinity));
+        const next=[0,1].map(a=>mode==="fixed" ? best :
+          minIndex(pairs.map(r=>r ? r.loss[a] : Infinity)));
+        const [u,v]=next.map(j=>pairs[j]);
+        return {first,next,probs:[...u.probs.slice(0,2), ...v.probs.slice(2)],
+          risk:u.loss[0]+v.loss[1], immediate:pairs[best].immediate};
+      });
+      return candidates[minIndex(candidates.map(c=>mode==="greedy" ? c.immediate : c.risk))];
+    }
+
+    ask(target, read, options={}) {
+      check(!this.#busy, "Nested query");
+      const {context=null,mode="adaptive"}=options;
+      const tree=this.plan(target,{context,mode,pair:options.pair});
+      const m=this.#session(context,target);
+      this.#busy=true;
+      try {
+        const i=tree.first, a=bit(read(i));
+        const j=tree.next[a], b=bit(read(j));
+        const reply={p:tree.probs[2*a+b], reads:[[i,a],[j,b]], tree};
+        if(m){
+          const {values,k}=this.#branch(target,i,j,a,b,m);
+          this.#pending.set(reply,{m,values,k,epoch:this.#epoch});
+        }
+        return reply;
+      } finally { this.#busy=false; }
+    }
+
+    feedback(reply, outcome) {
+      bit(outcome);
+      const item=this.#pending.get(reply);
+      check(!this.#busy && item && item.epoch===this.#epoch,
+            "Need a current, unused reply with a context");
+      const {m,values,k}=item;
+      const likelihoods=values.map((p,i)=>m.weights[i]*(outcome ? p : 1-p));
+      const z=likelihoods.reduce((s,v)=>s+v,0);
+      // A small fixed restart probability keeps an explanation recoverable.
+      m.weights=likelihoods.map((v,i)=>0.99*v/z+0.01*PRIOR[i]);
+      if(!m.counts[k]) m.counts[k]=[0,0];
+      ++m.counts[k][outcome];
+      ++m.seen;
+      this.#state.set(m.key,m);
+      this.#pending.delete(reply);
+      ++this.#epoch;
+      return this;
+    }
+
+    // Checkpoints describe completed events. Pending replies must be reacquired.
+    dump() {
+      return JSON.stringify({version:1,inputs:this.d,targets:this.t,n:this.n,
+        tables:Array.from(this.#base),contexts:Array.from(this.#state.values())});
+    }
+
+    static load(text) {
+      const x=JSON.parse(text);
+      const model=new Learner(x.inputs,x.targets);
+      const count=n=>Number.isSafeInteger(n) && n>=0 && n<1e12;
+      check(x.version===1 && count(x.n) && Array.isArray(x.tables) &&
+        x.tables.length===model.#base.length && x.tables.every(count) &&
+        Array.isArray(x.contexts), "Invalid checkpoint");
+      for(let k=0;k<x.tables.length;k+=8){
+        check(x.tables.slice(k,k+8).reduce((s,v)=>s+v,0)===x.n, "Inconsistent archive");
+      }
+      model.n=x.n;
+      model.#base.set(x.tables);
+      for(const m of x.contexts) {
+        const [name,y]=JSON.parse(m.key);
+        check(name!=null && index(y,model.t) && model.#session(name,y).key===m.key &&
+          !model.#state.has(m.key) && count(m.seen) && Array.isArray(m.weights) &&
+          m.weights.length===4 && m.weights.every(v=>Number.isFinite(v) && v>=1e-8) &&
+          Math.abs(m.weights.reduce((a,b)=>a+b)-1)<1e-10, "Invalid belief");
+        let total=0;
+        const counts={};
+        for(const [k,ns] of Object.entries(m.counts)) {
+          check(String(+k)===k && index(+k-y*model.stride, model.stride) && +k%2===0 &&
+            Array.isArray(ns) && ns.length===2 && ns.every(count), "Invalid local table");
+          counts[k]=ns;
+          total+=ns[0]+ns[1];
+        }
+        check(total===m.seen, "Inconsistent feedback count");
+        model.#state.set(m.key,{key:m.key,weights:m.weights,counts,seen:m.seen});
+      }
+      return model;
+    }
+  }
+  const api=Object.freeze({Learner});
+  if(typeof module!=="undefined" && module.exports) module.exports=api;
+  else globalThis.ActiveMemory=api;
+})();
+</script>
+<script>
+// The simulator owns the complete row. Give the learner readings only via its budgeted interface.
+(function () {
+  "use strict";
+  const names = Object.freeze(Array.from({length: 12}, (_, i) => "信号" + (i + 1)));
+  const targets = [8, 9, 10, 11];
+
+  // Mulberry32. Keep rule construction independent of the stream of observations.
+  function random(seed) {
+    let state = seed >>> 0;
+    return function () {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let x = Math.imul(state ^ (state >>> 15), state | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function rule(op, inputs, flip) {
+    return Object.freeze({op, inputs: Object.freeze(inputs), flip});
+  }
+
+  function rules(draw, exclude = {}) {
+    const result = {};
+    for (const [i, op, count] of [[8,"select",3], [9,"xor",2], [10,"copy",1], [11,"select",3]]) {
+      let inputs;
+      do {
+        const pool = [0,1,2,3,4,5,6,7];
+        inputs = Array.from({length: count}, () => pool.splice(Math.floor(draw() * pool.length), 1)[0]);
+      } while ([exclude[i], result[8]].some(r => r && r.op === op &&
+        inputs.every(x => r.inputs.includes(x))));
+      result[i] = rule(op, inputs, Number(draw() < 0.5));
+    }
+    return Object.freeze(result);
+  }
+
+  function output(x, r) {
+    const [a,b,c] = r.inputs;
+    if (r.op === "select") return x[x[a] ? c : b] ^ r.flip;
+    if (r.op === "xor") return x[a] ^ x[b] ^ r.flip;
+    return x[a] ^ r.flip;
+  }
+
+  function make(seed) {
+    if (!Number.isSafeInteger(seed)) throw new TypeError("Expected an integer seed");
+    const draw = random(seed ^ 0xa511e9b3);
+    const samples = random(seed);
+    const source = rules(draw);
+    const changed = {...source};
+    for (const i of [8,9]) {
+      const r = source[i];
+      changed[i] = rule(r.op, r.inputs, 1 - r.flip);
+    }
+    // For display and verification only. truth[kind][8..11] uses zero-based indices.
+    // select reads the gate first, then inputs[1 + gate]. Flip precedes label noise.
+    const truth = Object.freeze({
+      source, near: source, changed: Object.freeze(changed), other: rules(draw, source),
+      noise: Object.freeze(Object.fromEntries(targets.map(i => [i, rule("noise", [], 0)])))
+    });
+
+    function row(kind) {
+      if (!Object.prototype.hasOwnProperty.call(truth, kind)) throw new RangeError("Unknown environment");
+      // A new row on every call. Matching seeds and call indices give paired counterfactuals.
+      const bit = () => Number(samples() < 0.5);
+      const x = Array.from({length: 8}, bit);
+      for (const i of targets) {
+        const independent = bit();
+        const error = Number(samples() < 0.04);
+        x.push(kind === "noise" ? independent : output(x, truth[kind][i]) ^ error);
+      }
+      return x;
+    }
+    return {row, truth, names};
+  }
+
+  const SignalWorld = Object.freeze({make});
+  globalThis.SignalWorld = SignalWorld;
+  if (typeof module !== "undefined" && module.exports) module.exports = SignalWorld;
+})();
+</script>
+<script>
+// The page owns simulated rows. Models can only call the two-read interface.
+(() => {
+  "use strict";
+  const {Learner}=ActiveMemory;
+  const $=id=>document.getElementById(id);
+  const put=(id,text)=>{$(id).textContent=text};
+  const fixed=n=>n.toFixed(4);
+  const pct=n=>(n*100).toFixed(1)+"%";
+  const context="new";
+  let data, timer=null, sample=0;
+  const maxFor=shift=>shift?384:3584;
+  function create(seed,shift,save=null){
+    const sim=SignalWorld.make(seed),limit=maxFor(shift);
+    const initial=new Learner(8,4);
+    for(let n=0;n<256;n++){
+      const row=sim.row("source");
+      if(shift&&!save)initial.observe(row);
+    }
+    const training=Array.from({length:limit},(_,i)=>sim.row(shift?(i<128?"near":"changed"):"other"));
+    const monitor=Array.from({length:512},()=>sim.row(shift?"changed":"other"));
+    const state={seed,shift,limit,training,monitor,
+      models:save?save.states.map(s=>Learner.load(s)):[initial,Learner.load(initial.dump())],
+      n:save?.n??0, history:save?.history??[],loss:save?.loss??[0,0]};
+    return state;
+  }
+
+  function option(j,train) {
+    const mode=data.shift ? (j?"direct":"adaptive") : (!j&&train?"probe":"local");
+    return {context,mode};
+  }
+  function monitor(j){
+    const model=data.models[j];
+    const rules=[0,1,2,3].map(i=>model.plan(i,option(j,false)));
+    let loss=0;
+    for(let i=0;i<512;i++){
+      const row=data.monitor[i],y=i%4,r=rules[y];
+      const a=row[r.first], b=row[r.next[a]];
+      loss+=(r.probs[2*a+b]-row[8+y])**2;
+    }
+    return loss/512;
+  }
+  function point(){
+    const row=[data.n,monitor(0),monitor(1)];
+    if(data.history.at(-1)?.[0]===data.n)data.history.pop();
+    data.history.push(row);
+  }
+  function advance(steps){
+    const target=Math.min(data.limit,data.n+steps);
+    const interval=data.shift?8:112;
+    while(data.n<target){
+      const x=data.training[data.n], y=data.n%4;
+      for(let j=0;j<2;j++){
+        const m=data.models[j],ticket=m.ask(y,i=>x[i],option(j,true));
+        data.loss[j]+=(x[8+y]-ticket.p)**2;
+        if(!data.shift||!j)m.feedback(ticket,x[8+y]);
+      }
+      ++data.n;
+      if(data.n%interval===0)point();
+    }
+    if(data.n===data.limit)pause();
+    render();
+  }
+  function chart(){
+    const {history,shift,limit}=data;
+    const max=Math.max(shift?0.6:0.4,...history.flatMap(r=>r.slice(1)));
+    const X=n=>46+n*457/limit,Y=l=>163-142*l/max;
+    let s="";
+    const line=(x,y,u,v,c,d="none")=>{
+      s+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-dasharray="'+d+'"/>';
+    };
+    const label=(x,y,value,anchor="middle")=>{
+      s+='<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+value+'</text>';
+    };
+    for(let i=0;i<=4;i++){
+      const t=max*i/4;
+      line(X(0),Y(t),X(limit),Y(t),"#d6dfdc"); label(38,Y(t)+4,t.toFixed(2),"end");
+    }
+    line(X(0),Y(0.25),X(limit),Y(0.25),"#7d948b","3 4");
+    for(let i=0;i<=4;i++) label(X(i*limit/4),185,i*limit/4);
+    if(shift){
+      line(X(128),19,X(128),163,"#657c87","3 4"); label(X(128),13,"反转");
+    }
+    for(const j of [2,1]){
+      const color=j===1?"#006c64":"#ac4c25";
+      s+='<polyline points="'+history.map(r=>X(r[0])+','+Y(r[j])).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="'+(j===1?"none":"7 4")+'"/>';
+      const last=history.at(-1);
+      s+='<circle cx="'+X(last[0])+'" cy="'+Y(last[j])+'" r="'+(j===1?4:6)+'" fill="'+color+'"/>';
+    }
+    $("chart").innerHTML=s;
+  }
+  function showPlan(){
+    const t=+$("goal").value, row=data.monitor[(sample%128)*4+t];
+    const answer=data.models[0].ask(t,i=>row[i],option(0,false));
+    const {tree:r,reads:[[i,x],[j,z]],p}=answer;
+    put("first","先看信号 "+(i+1));
+    $("branches").innerHTML=[0,1].map(a=>'<div class="tile '+(a===x?'live':'')+'"><small>若读到 '+a+'</small><b>再看信号 '+(1+r.next[a])+'</b>'+
+      [0,1].map(b=>'<span class="'+(x===a&&z===b?'used':'')+'">'+b+'　→　'+pct(r.probs[2*a+b])+'</span>').join("")+'</div>').join("");
+    put("sample","本题读到 "+x+" 和 "+z+"，预测目标 "+ "ABCD"[t]+" 为 1 的概率是 "+pct(p)+"。实际结果是 "+row[8+t]+"。");
+    if(data.shift) {
+      const w=data.models[0].belief(t,context).weights;
+      put("trace","当前权重　沿用 "+pct(w[0])+"　反向 "+pct(w[1])+"　局部学习 "+pct(w[2])+"　无信息 "+pct(w[3]));
+    } else {
+      const times=data.models[0].belief(t,context).seen;
+      put("trace","这个目标已收到 "+times+" 次反馈。28 种信号组合各看过 "+Math.floor(times/28)+" 次"+(times%28?"，其中 "+times%28+" 种多看一次。":"。"));
+    }
+  }
+  function render(){
+    const {shift,n,limit,loss}=data, [,a,b]=data.history.at(-1);
+    put("seed","WORLD  /  "+data.seed);
+    put("score",fixed(a)); put("ref",fixed(b));
+    put("progress",n+" / "+limit+" 次反馈");
+    $("bar").style.width=(100*n/limit)+"%";
+    put("run",timer?"Ⅱ　暂停学习":n===limit?"✓　已学完":n?"▶　继续学习":"▶　开始自学");
+    for(const key of ["step","end","run"])$(key).disabled=n===limit;
+    if(shift) put("hint",n<=128?"两台模型都先学了 256 行旧记录。第 128 次反馈后，A 和 B 的正反方向将交换。图中一直用交换后的题目测量。":"规则已经反转。切换目标 A 和 C，比较旧规则在两个目标上的权重。");
+    else put("hint", n===0?"两台模型都从空白开始。点击“开始自学”，看它们各自选出哪两个信号。":"实线轮流探索所有信号对，虚线一直采用当下最有把握的策略。上图把两者暂时冻结，在同一批 512 道新题上试答。");
+    put("costs",n?"学习期间平均损失 "+fixed(loss[0]/n)+" / "+fixed(loss[1]/n)+"。把已学的 "+n+" 题和最后这 512 题一起算，分别是 "+fixed((loss[0]+512*a)/(n+512))+" / "+fixed((loss[1]+512*b)/(n+512))+"。":"每题两次读取、一次结果。学习过程和学完以后的代价分开统计。");
+    chart();showPlan();
+  }
+  function pause(){clearInterval(timer);timer=null;}
+  function start(shift,seed,save=null) {
+    pause();
+    const next=create(seed,shift,save);
+    if(save){
+      next.models.forEach((m,j)=>{
+        if(m.d!==8||m.t!==4||m.n!==(shift?256:0))throw Error();
+        for(let t=0;t<4;t++)if(m.belief(t,context).seen!==(shift&&j?0:Math.floor((next.n+3-t)/4)))throw Error();
+      });
+    }
+    data=next;sample=0;put("message","");
+    $("goal").value="0";
+    $("blank").setAttribute("aria-pressed",String(!shift));
+    $("shift").setAttribute("aria-pressed",String(shift));
+    put("title",shift?"旧规律错了，能自己改回来吗？":"只问两次，能学会吗？");
+    put("intro",shift?"它已经有了一套读数规则。现在悄悄反转其中两个目标，保留另外两个。每次预测之后，它能得到一次反馈。你可以观察它何时开始怀疑旧经验。":"八个信号里藏着四条规律。机器不知道答案，每题只能查看两个信号，先预测，再听一次反馈。看看它能不能学会第一眼看哪里，第二眼又该看哪里。");
+    put("ours",shift?"根据反馈更新":"先探索再作答");
+    put("theirs",shift?"直接沿用旧规则":"总用当前最佳");
+    put("step",shift?"再学 32 题":"再学 448 题");
+    put("how",shift?"用旧数据学到的是一棵两步决策树。新反馈改变四种解释的权重，也更新这次看到的两个信号与目标的关系。反向这个可能性由人事先提供。完全换线时，这种纠错可能失败。":"学习器只记录自己查过的信号对和后来收到的目标值。它枚举第一眼的选择，分别计算收到 0 和 1 时第二眼该看哪里。轮流探索的办法由人指定，具体选址和条件概率由记录学出。");
+    put("readme","横轴是已收到的反馈数，纵轴是平均概率平方误差。图中的 512 道题反复用来展示进度，答案从不送进模型。"+(shift?"前 128 题按旧规律反馈，后 256 题按新规律反馈。":"实线学习时轮流查不同的组合，答题时才使用右边的策略。探索花掉的机会也算成本。")+"切换模式会重置本次训练。");
+    point();render();
+  }
+
+  $("run").onclick=()=>{
+    if(timer){pause();render();return;}
+    timer=setInterval(()=>advance(data.shift?8:112),145);
+    render();
+  };
+  $("step").onclick=()=>{pause();advance(data.shift?32:448);};
+  $("end").onclick=()=>{pause();advance(data.limit);};
+  $("world").onclick=()=>start(data.shift,data.seed+1);
+  $("restart").onclick=()=>start(data.shift,data.seed);
+  $("blank").onclick=()=>{if(data.shift)start(false,data.seed)};
+  $("shift").onclick=()=>{if(!data.shift)start(true,data.seed)};
+  $("goal").onchange=showPlan;
+  $("try").onclick=()=>{sample=(sample+1)%128;showPlan()};
+  $("save").onclick=()=>{
+    pause();render();
+    const {shift,seed,n,history,loss}=data;
+    const body=JSON.stringify({version:"demo-1",shift,seed,n,history,loss,states:data.models.map(m=>m.dump())});
+    const url=URL.createObjectURL(new Blob([body],{type:"application/json"}));
+    const a=document.createElement("a"); a.href=url;
+    a.download="memory-"+seed+"-"+(shift?"shift-":"discover-")+n+".json";
+    a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    put("message","已生成本轮进度。");
+  };
+  $("restore").onclick=()=>{pause();render();$("file").click()};
+  $("file").onchange=async e=>{
+    const f=e.target.files[0]; if(!f)return;
+    try{
+      if(f.size>200000)throw Error();
+      const raw=JSON.parse(await f.text());
+      const {version,seed,shift,n,states,history,loss}=raw;
+      if(version!=="demo-1" || typeof shift!=="boolean" ||
+         !Number.isSafeInteger(seed) || seed<0 || seed>4294967295 ||
+         !Number.isSafeInteger(n) || n<0 || n>maxFor(shift) ||
+         !Array.isArray(states) || states.length!==2 ||
+         !Array.isArray(history) || !history.length || history.length>50 ||
+         !history.every((r,i)=>Array.isArray(r)&&r.length===3&&r[0]===i*(shift?8:112)&&
+          r.slice(1).every(x=>Number.isFinite(x)&&x>=0&&x<=1)) ||
+         history.at(-1)[0]!==n || !Array.isArray(loss) ||loss.length!==2 ||
+         !loss.every(x=>Number.isFinite(x)&&x>=0&&x<=n))throw Error();
+      start(shift,seed,raw);
+      put("message","已恢复两台模型，可以继续学习。");
+    }catch{put("message","进度格式不符，请使用本页导出的 JSON。");render()}
+    e.target.value="";
+  };
+  start(false,4096);
+})();
+</script>
+</body>
+</html>

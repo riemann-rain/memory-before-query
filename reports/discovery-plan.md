@@ -1,0 +1,7 @@
+## Follow-up after the initial wiring failure
+
+The first protocol showed that local calibration alone failed on unrelated wiring. This extension uses new seeds 4096 through 4127, the same generator, and a larger interaction budget. Report separately.
+
+One learner starts from no records and chooses the least sampled pair per output (fixed tie breaking). The next query is chosen without using the current bits, so both settings of the first bit buy the same second one during coverage. Its local posterior mean predicts the outcome before feedback. A second learner starts from the same empty state but immediately exploits its current estimates without planned coverage. Two reference policies have 256 additional complete source rows, with direct reuse and with online adaptation. These two do not have matched prior information with the blank pair.
+
+All four see separate copies of the same new wiring stream. Four targets rotate. Each action buys two bits. During the first 3,584 queries the active learners also get that outcome after prediction, enough for 32 repetitions per target and unordered pair under coverage. Then save, reload and freeze for 512 new queries. The coverage learner now uses its own counts to plan both reads. Compare mean per-seed Brier loss for the first 448, all 3,584 training queries and the 512 evaluation queries. Success for this limited example is mean frozen loss below 0.10 and below the equally informed, immediate-exploitation baseline. Report collection cost even on success. This schedule is supplied, not discovered.

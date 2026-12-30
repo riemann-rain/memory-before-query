@@ -68,6 +68,7 @@ button:hover{border-color:var(--green)}button:focus-visible,a:focus-visible{outl
 <h1>问题还没来，该记住什么？</h1>
 <p class="lead">有 29 项任务，每一项都有两台仪器。今天你知道每一对里哪台是甲型，只能留下一位记忆。明天才抽签决定做哪一项。你会记住第一对的方向，还是给所有方向投一次票？</p>
 <p>每台先读一次，随后还有两次自由选择的机会，最后预测某台仪器的下一个读数。假如答题前有人告诉你甲型在哪边，你今天就应该让所有任务投票。<strong>取消这项承诺，同一位记忆的收益会降到零。</strong></p>
+<p class="web mini"><a href="lab.html"><strong>打开自学实验 ↗</strong></a>　试试只给两次读取和一次反馈，机器能学到什么。</p>
 <div class="ctrl"><label>任务总数 n <output id="n-val" for="n">29</output><input id="n" type="range" min="5" max="61" step="2" value="29"></label><label>参与投票的任务数 k <output id="k-val" for="k">29</output><input id="k" type="range" min="1" max="29" step="2" value="29"></label><button id="reset">恢复 29 项</button></div>
 <figure>
 <svg id="plot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 279" role="img" aria-label="投票规模与两种协议下的记忆净增益"></svg>

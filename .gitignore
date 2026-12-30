@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 *.local.json
 .DS_Store
+*.csv
+memory-*.json
+node_modules/

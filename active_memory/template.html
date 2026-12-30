@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>只问两次，能学会吗？ · Memory Before Query</title>
+<meta name="description" content="看一个小型学习器从零开始，自己选择两次观察，靠反馈学会下一步该看哪里。">
+<style>
+:root{--ink:#153141;--teal:#006c64;--aqua:#dff2eb;--off:#f5f5ef;--paper:#fffefa;--dim:#596f79;--line:#d4dfdd;--clay:#ac4c25}
+*{box-sizing:border-box}body{margin:0;background:var(--off);color:var(--ink);font:15px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white}header>div,main{margin:auto;max-width:1170px;padding:0 32px}
+header>div,.tools,.toolbar,.top,.row,.mode,.linkrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{padding-top:15px;padding-bottom:15px;gap:24px}header b{margin-right:auto;font:700 13px Arial;letter-spacing:1.5px}header a{color:#eff8f5;font-size:13px;text-decoration:none}
+a{color:var(--teal);text-underline-offset:4px}a:hover{text-decoration:underline}
+button,select{font:inherit;font-size:14px;border:1px solid #bbcfc9;border-radius:7px;color:var(--ink);padding:8px 15px;background:var(--paper);cursor:pointer}button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #dd9650;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+main{padding-bottom:40px}.top{justify-content:space-between;margin-top:29px}.mode{gap:0;padding:4px;border:1px solid var(--line);background:#e6ece8;border-radius:10px}
+.mode button{background:none;border:none;padding:7px 19px;font-weight:600;color:var(--dim)}
+.mode button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #16302518;color:var(--teal)}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(30px,4vw,46px)/1.3 "Songti SC",SimSun,serif;letter-spacing:-1px;margin:18px 0 10px}
+p{max-width:88ch}#intro{font-size:16px;line-height:1.85}h2{font-size:18px}small,.small{color:var(--dim);font-size:13px;line-height:1.75}
+.toolbar{margin:18px 0 14px;gap:9px}.toolbar strong{margin-left:auto;font-size:15px}#run{background:var(--teal);border-color:var(--teal);color:white;font-weight:700;min-width:120px}#run:hover{background:#025952}
+.progress{height:5px;background:#d9e4df;border-radius:8px;overflow:hidden}.progress i{height:100%;display:block;background:var(--teal);width:0}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:17px;margin-top:16px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:22px;min-width:0}.row{justify-content:space-between;gap:6px}
+.nums{display:flex;gap:34px;margin:14px 0 5px}.nums div{font-size:13px}.nums b{display:block;font:700 36px/1.14 Georgia,serif;letter-spacing:-1px}.green{color:var(--teal)}.orange{color:var(--clay)}
+#chart{width:100%;display:block;margin:6px 0 4px;height:auto}#chart text{font-family:Arial,sans-serif;fill:var(--dim);font-size:13px}
+#goal{padding:4px 10px}.tree{text-align:center;margin-top:15px}.root{display:inline-block;color:white;background:var(--ink);border-radius:7px;font-size:16px;font-weight:bold;padding:7px 22px}.branch{width:50%;margin:auto;border:1.5px solid #8caaa7;height:14px;border-bottom:0;border-radius:6px 6px 0 0}.stem{height:12px;width:1.5px;background:#8caaa7;margin:auto}
+.leaves{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{padding:10px;border:1px solid var(--line);background:#f6f8f5;border-radius:8px;line-height:1.5}.tile.live{border-color:var(--teal);background:var(--aqua)}.tile b{display:block;font-size:16px;margin:4px 0 7px}.tile span{display:block;font-size:13px;color:var(--dim);padding:3px 0}
+.tile span.used{color:var(--teal);font-weight:700;border-radius:4px;background:white}
+#sample{font-size:14px;margin:12px 0;min-height:46px}#try{font-size:13px;padding:5px 12px}.accent{font:600 12px/1.6 Arial,sans-serif;letter-spacing:1px;color:var(--teal)}#trace{margin-top:11px;font-size:13px;line-height:1.7;min-height:43px}
+#hint{padding:10px 14px;background:var(--aqua);color:#114e4c;border-radius:7px;font-size:13px;margin-top:10px}#costs{margin-top:9px}
+.linkrow{margin:16px 0 22px;gap:9px}.linkrow button,.tools button{font-size:13px;padding:6px 11px}.linkrow small{margin-left:auto}#message{color:var(--teal);font-size:13px}
+.notes{border-top:1px solid #b6cac4;padding-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px}.notes h3{font-size:16px;margin-bottom:7px}.notes p{font-size:14px;color:#3b555e;line-height:1.8}.foot{font-size:13px;color:var(--dim);margin-top:18px}.foot a{margin-right:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.toolbar strong{margin-left:0}.panel{padding:20px}.notes{grid-template-columns:1fr;gap:16px}.linkrow small{margin-left:0}.top{margin-top:18px}}
+@media(max-width:620px){main,header>div{padding-left:16px;padding-right:16px}header>div{gap:12px}header b{font-size:10px;letter-spacing:.6px}header a{font-size:12px}.panel{padding:16px}.tools{margin-left:0}h1{margin-top:14px}.top{gap:10px}.mode{width:100%}.mode button{flex:1;padding:7px 4px}.toolbar{gap:6px;margin-top:14px}.toolbar button{padding:8px 10px;font-size:13px}#run{min-width:91px}.toolbar strong{width:100%;font-size:13px}.nums{gap:18px}.nums b{font-size:30px}.nums div{font-size:12px}#intro{font-size:15px}.small,small{font-size:12px}.tile{padding:7px 3px}h2{font-size:16px}.tile span{font-size:12px}.linkrow{gap:6px}.notes p{font-size:13px}#chart text{font-size:16px}}
+@media(max-width:360px){header b{width:100%}.nums{gap:9px}.nums b{font-size:27px}.linkrow{gap:6px}}
+</style>
+</head>
+<body>
+<header><div><b>MEMORY BEFORE QUERY</b><a href="https://riemann-rain.github.io/memory-before-query/">研究导读</a><a href="https://github.com/riemann-rain/memory-before-query">GitHub ↗</a></div></header>
+<main>
+<div class="top">
+<div class="mode" role="group" aria-label="学习情境"><button id="blank" aria-pressed="true">01　从零找规律</button><button id="shift" aria-pressed="false">02　旧规律变了</button></div>
+<div class="tools"><span class="accent" id="seed"></span><button id="world">换一组规律</button><button id="restart">本组重置</button></div>
+</div>
+<h1 id="title">只问两次，能学会吗？</h1>
+<p id="intro"></p>
+<div class="toolbar"><button id="run">▶　开始自学</button><button id="step">再学一批</button><button id="end">直接学完</button><strong id="progress"></strong></div>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<div class="grid">
+<section class="panel">
+<div class="row"><h2>新题上的预测损失</h2><small>越低越好 · 恒猜一半为 0.25</small></div>
+<div class="nums"><div class="green"><span id="ours"></span><b id="score"></b></div><div class="orange"><span id="theirs"></span><b id="ref"></b></div></div>
+<svg id="chart" viewBox="0 0 530 195" role="img" aria-label="横轴为已收到的反馈数，纵轴为两种方法在固定新题上的平均概率平方误差"></svg>
+<div id="hint"></div>
+<p class="small" id="costs"></p>
+</section>
+<section class="panel">
+<div class="row"><h2>它学会了怎么问</h2><select id="goal" aria-label="选择要预测的目标"><option value="0">目标 A</option><option value="1">目标 B</option><option value="2">目标 C</option><option value="3">目标 D</option></select></div>
+<p class="small">当前答题策略 · 最下方是目标为 1 的概率</p>
+<div class="tree"><div class="root" id="first"></div><div class="stem"></div><div class="branch"></div><div class="leaves" id="branches"></div></div>
+<p id="sample"></p>
+<div class="row"><button id="try">换道题试试 ↗</button><small>试答不写入记忆</small></div>
+<p class="small" id="trace"></p>
+</section>
+</div>
+<div class="linkrow">
+<button id="save">保存学习进度 ↓</button><button id="restore">载入进度 ↑</button><input id="file" type="file" accept="application/json,.json" hidden>
+<span id="message" role="status"></span><small>本机运行，不上传数据。换组或关闭前请先保存。</small>
+</div>
+<div class="notes">
+<div><h3>它究竟学了什么？</h3><p id="how"></p></div>
+<div><h3>怎样读这张图？</h3><p id="readme"></p></div>
+</div>
+<div class="foot"><a href="https://github.com/riemann-rain/memory-before-query/blob/main/reports/README.md">32 组结果与失败案例 ↗</a><a href="https://github.com/riemann-rain/memory-before-query/blob/main/active_memory/learner.js">学习器源码 ↗</a>合成二值任务，受限在线学习原型。</div>
+</main>
+<!-- MEMORY_SCRIPTS -->
+</body>
+</html>
